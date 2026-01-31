@@ -1,0 +1,32 @@
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "${LOG_MAX_SIZE:-10m}"
+    max-file: "${LOG_MAX_FILE:-3}"
+    compress: "${LOG_COMPRESS:-true}"
+
+services:
+  wstunnel-client:
+    image: ${IMAGE:-ghcr.io/erebe/wstunnel:latest}
+    container_name: wstunnel-client
+    restart: unless-stopped
+    extra_hosts: ["${EXTRA_HOST:-host.docker.internal:host-gateway}"]
+    command:
+      - /bin/sh
+      - -c
+      - |
+        exec /home/app/wstunnel client \
+         -L $${CLIENT_PROTOCOL}://$${CLIENT_HOST}:$${CLIENT_PORT} \
+          --connection-min-idle $${CLIENT_CONNECTION_MIN_IDLE} \
+          $${SERVER_ADDRESS}
+    ports:
+      - "${CLIENT_PORT:-8888}:${CLIENT_PORT:-8888}"
+    environment:
+      RUST_LOG: ${RUST_LOG:-INFO}
+      CLIENT_PROTOCOL: ${CLIENT_PROTOCOL:-socks5}
+      CLIENT_HOST: ${CLIENT_HOST:-127.0.0.1}
+      CLIENT_PORT: ${CLIENT_PORT:-8888}
+      CLIENT_CONNECTION_MIN_IDLE: ${CLIENT_CONNECTION_MIN_IDLE:-5}
+      SERVER_ADDRESS: ${SERVER_ADDRESS}
+      WSTUNNEL_HTTP_UPGRADE_PATH_PREFIX: ${WSTUNNEL_HTTP_UPGRADE_PATH_PREFIX}
+    logging: *default-logging

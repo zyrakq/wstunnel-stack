@@ -1,0 +1,8 @@
+services:
+  wstunnel-server:
+    networks:
+      - wstunnel-workspace-network
+
+networks:
+  wstunnel-workspace-network:
+    external: true
