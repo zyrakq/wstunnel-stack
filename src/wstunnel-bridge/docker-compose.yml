@@ -1,0 +1,29 @@
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "${LOG_MAX_SIZE:-10m}"
+    max-file: "${LOG_MAX_FILE:-3}"
+    compress: "${LOG_COMPRESS:-true}"
+services:
+  wstunnel-bridge:
+    image: ${IMAGE:-ghcr.io/erebe/wstunnel:latest}
+    container_name: wstunnel-server
+    restart: unless-stopped
+    environment:
+      RUST_LOG: ${RUST_LOG:-INFO}
+      SERVER_PROTOCOL: ${SERVER_PROTOCOL:-ws}
+      SERVER_LISTEN: ${SERVER_LISTEN:-[::]}
+      SERVER_PORT: ${SERVER_PORT:-8080}
+      VIRTUAL_PORT: ${VIRTUAL_PORT}
+      VIRTUAL_HOST: ${VIRTUAL_HOST}
+      VIRTUAL_PROTO: ${VIRTUAL_PROTO:-https}
+      LETSENCRYPT_HOST: ${LETSENCRYPT_HOST}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL}
+    logging: *default-logging
+    ports:
+      - 2222:2222
+    networks:
+      - letsencrypt-network
+networks:
+  letsencrypt-network:
+    external: true

@@ -1,0 +1,31 @@
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "${LOG_MAX_SIZE:-10m}"
+    max-file: "${LOG_MAX_FILE:-3}"
+    compress: "${LOG_COMPRESS:-true}"
+
+services:
+  wstunnel-client-ssh:
+    image: ${IMAGE:-ghcr.io/erebe/wstunnel:latest}
+    container_name: wstunnel-client-ssh
+    restart: unless-stopped
+    command:
+      - /bin/sh
+      - -c
+      - |
+        exec /home/app/wstunnel client \
+         -R $${CLIENT_PROTOCOL}://$${CLIENT_EXTERNAL_PORT}:$${CLIENT_HOST}:$${CLIENT_PORT} \
+          --connection-min-idle $${CLIENT_CONNECTION_MIN_IDLE} \
+          $${SERVER_ADDRESS}
+    network_mode: host
+    environment:
+      RUST_LOG: ${RUST_LOG:-INFO}
+      CLIENT_PROTOCOL: ${CLIENT_PROTOCOL:-tcp}
+      CLIENT_EXTERNAL_PORT: ${CLIENT_EXTERNAL_PORT:-2222}
+      CLIENT_HOST: ${CLIENT_HOST:-0.0.0.0}
+      CLIENT_PORT: ${CLIENT_PORT:-22}
+      CLIENT_CONNECTION_MIN_IDLE: ${CLIENT_CONNECTION_MIN_IDLE:-5}
+      SERVER_ADDRESS: ${SERVER_ADDRESS}
+      WSTUNNEL_HTTP_UPGRADE_PATH_PREFIX: ${WSTUNNEL_HTTP_UPGRADE_PATH_PREFIX}
+    logging: *default-logging
